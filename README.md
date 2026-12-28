@@ -6,6 +6,12 @@
 
 溯净是一款 Windows 桌面应用，用于查看应用来源、分析文件与目录占用，并辅助卸载和检查残留。项目使用 C#、Windows Forms 和 .NET Framework 4.8。
 
+## Windows x64 下载
+
+[下载 v0.1 测试版（Windows x64 ZIP）](https://github.com/JackBooth73/AppTrace/releases/download/v0.1/AppTrace-v0.1-win-x64.zip)
+
+解压后运行 `溯净.exe`，并将 `溯净.exe.config` 保留在同一目录。需要 Windows x64 和 .NET Framework 4.8。
+
 ## 功能
 
 - 拖入应用、安装包或目录，查看来源线索和相关路径。
