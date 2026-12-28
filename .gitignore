@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.pdb
+*.log
+*.bak
+*.exe
+*.exe.config
+!app.config
+溯净设置.ini
+溯净数据/
+隔离区/
+*.tmp
+TestResults/
