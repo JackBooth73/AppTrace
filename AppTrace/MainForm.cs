@@ -151,7 +151,7 @@ public class MainForm : GlassForm, IMessageFilter
 
 	public MainForm()
 	{
-		Text = "溯净 AppTrace · 应用溯源与彻底卸载";
+		Text = "溯净 AppTrace v0.1 测试版 · 应用溯源与彻底卸载";
 		FormBorderStyle = FormBorderStyle.None;
 		Padding = new Padding(0, TitleBarHeight, 0, 0);
 		ClientSize = new Size(1100, 820 + TitleBarHeight);
