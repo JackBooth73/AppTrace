@@ -82,7 +82,7 @@ public static class ContextMenuIntegration
 				type.InvokeMember("Arguments", BindingFlags.SetProperty, null, obj2, new object[1] { "--analyze" });
 				type.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, obj2, new object[1] { Path.GetDirectoryName(exePath) ?? "" });
 				type.InvokeMember("IconLocation", BindingFlags.SetProperty, null, obj2, new object[1] { exePath + ",0" });
-				type.InvokeMember("Description", BindingFlags.SetProperty, null, obj2, new object[1] { "用溯净 AppTrace 分析 / 卸载" });
+				type.InvokeMember("Description", BindingFlags.SetProperty, null, obj2, new object[1] { "用溯净分析 / 卸载" });
 				type.InvokeMember("Save", BindingFlags.InvokeMethod, null, obj2, null);
 				Marshal.ReleaseComObject(obj2);
 			}

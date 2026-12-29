@@ -1,11 +1,37 @@
-﻿using System;
+using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace AppTrace;
 
 public class SettingsDialog : GlassForm
 {
+	private const int CaptionHeight = 44;
+	private const int CaptionButtonWidth = 46;
+
+	[DllImport("user32.dll")]
+	private static extern bool ReleaseCapture();
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
+
+	private void BeginCaptionDrag(object sender, MouseEventArgs e)
+	{
+		if (e.Button != MouseButtons.Left) return;
+		ReleaseCapture();
+		SendMessage(Handle, 0x00A1, (IntPtr)2, IntPtr.Zero);
+	}
+
+	protected override void WndProc(ref Message m)
+	{
+		base.WndProc(ref m);
+		if (m.Msg != 0x0084 || m.Result != (IntPtr)1) return;
+		long position = m.LParam.ToInt64();
+		Point point = PointToClient(new Point((short)(position & 0xffff), (short)((position >> 16) & 0xffff)));
+		if (point.Y >= 0 && point.Y < CaptionHeight && point.X >= 0 && point.X < ClientSize.Width - CaptionButtonWidth)
+			m.Result = (IntPtr)2;
+	}
 	private readonly GlassCheckBox _c1;
 
 	private readonly GlassCheckBox _c2;
@@ -44,7 +70,7 @@ public class SettingsDialog : GlassForm
 	{
 		Text = "设置 — 溯净";
 		ClientSize = new Size(660, 560);
-		FormBorderStyle = FormBorderStyle.FixedDialog;
+		FormBorderStyle = FormBorderStyle.None;
 		StartPosition = FormStartPosition.CenterParent;
 		BackColor = Theme.Bg;
 		ForeColor = Theme.Text;
@@ -65,13 +91,14 @@ public class SettingsDialog : GlassForm
 		Label label = new GlassLabel
 		{
 			Wrap = true,
-			Text = "常规选项只写入当前用户设置（HKCU\\Software\\AppTrace）；启用绿色便携模式后改为保存在程序目录的「溯净设置.ini」。不会改动其他系统设置。",
+			Text = "常规选项只写入当前用户设置（当前用户注册表）；启用绿色便携模式后改为保存在程序目录的「溯净设置.ini」。不会改动其他系统设置。",
 			Font = Theme.F("Microsoft YaHei UI", 8.5f),
 			ForeColor = Theme.SubText,
 			AutoSize = false,
 			Location = new Point(26, 50),
 			Size = new Size(ClientSize.Width - 52, 36)
 		};
+		value.MouseDown += BeginCaptionDrag;
 		Controls.Add(value);
 		Controls.Add(label);
 
@@ -180,9 +207,43 @@ public class SettingsDialog : GlassForm
 		Controls.Add(save);
 		AcceptButton = save;
 		CancelButton = cancel;
+		WinCaptionButton close = new WinCaptionButton(WinCaptionButton.WinCaptionButtonKind.Close)
+		{
+			Size = new Size(CaptionButtonWidth, 34),
+			Location = new Point(ClientSize.Width - CaptionButtonWidth, 0),
+			Anchor = AnchorStyles.Top | AnchorStyles.Right,
+			AccessibleName = "关闭设置"
+		};
+		close.Click += delegate
+		{
+			DialogResult = DialogResult.Cancel;
+			Close();
+		};
+		Controls.Add(close);
+
+		AddDeveloperCredit();
 		UpdateChoices();
 	}
 
+	private void AddDeveloperCredit()
+	{
+		Controls.Add(new GlassLabel
+		{
+			Text = "开发者：JACK",
+			Font = Theme.F("Microsoft YaHei UI", 9f, FontStyle.Bold),
+			ForeColor = Theme.SubText,
+			Location = new Point(26, 500),
+			Size = new Size(350, 21)
+		});
+		Controls.Add(new GlassLabel
+		{
+			Text = "溯净 · v0.1 测试版",
+			Font = Theme.F("Microsoft YaHei UI", 8f),
+			ForeColor = Theme.Muted,
+			Location = new Point(26, 522),
+			Size = new Size(350, 22)
+		});
+	}
 	private void AddSection(string text, int y)
 	{
 		Label label = new GlassLabel

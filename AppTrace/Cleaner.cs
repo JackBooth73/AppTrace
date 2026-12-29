@@ -1234,7 +1234,7 @@ public static class Cleaner
 			try
 			{
 				StringBuilder stringBuilder2 = new StringBuilder();
-				stringBuilder2.AppendLine("溯净 AppTrace 注册表备份清单");
+				stringBuilder2.AppendLine("溯净 注册表备份清单");
 				stringBuilder2.AppendLine("备份时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
 				stringBuilder2.AppendLine("恢复方法：双击 .reg 文件导入，或以管理员身份运行 reg import 文件名.reg");
 				stringBuilder2.AppendLine();

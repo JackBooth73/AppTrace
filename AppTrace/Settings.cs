@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -226,7 +226,7 @@ public static class Settings
 	private static string Serialize()
 	{
 		StringBuilder stringBuilder = new StringBuilder();
-		stringBuilder.AppendLine("# 溯净 AppTrace 设置文件（可用记事本编辑）");
+		stringBuilder.AppendLine("# 溯净 设置文件（可用记事本编辑）");
 		stringBuilder.AppendLine("ThemeMode=" + ThemeMode);
 		stringBuilder.AppendLine("ContextMenu=" + (ContextMenu ? "1" : "0"));
 		stringBuilder.AppendLine("MonitorDownloads=" + (MonitorDownloads ? "1" : "0"));

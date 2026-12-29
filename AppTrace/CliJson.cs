@@ -60,7 +60,7 @@ public static class CliJson
 	{
 		StringBuilder stringBuilder = new StringBuilder();
 		stringBuilder.Append("{\n");
-		stringBuilder.Append("  \"tool\": \"溯净 AppTrace\",\n");
+		stringBuilder.Append("  \"tool\": \"溯净\",\n");
 		stringBuilder.Append("  \"generatedAt\": ").Append(E(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))).Append(",\n");
 		stringBuilder.Append("  \"inputPath\": ").Append(E(r.InputPath)).Append(",\n");
 		stringBuilder.Append("  \"resolvedPath\": ").Append(E(r.ResolvedPath)).Append(",\n");
@@ -165,7 +165,7 @@ public static class CliJson
 		{
 			List<InstalledApp> list = InstalledApps.Scan();
 			StringBuilder stringBuilder = new StringBuilder();
-			stringBuilder.Append("{\n  \"tool\": \"溯净 AppTrace\",\n  \"generatedAt\": ").Append(E(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))).Append(",\n  \"count\": ").Append(list.Count).Append(",\n  \"apps\": [");
+			stringBuilder.Append("{\n  \"tool\": \"溯净\",\n  \"generatedAt\": ").Append(E(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))).Append(",\n  \"count\": ").Append(list.Count).Append(",\n  \"apps\": [");
 			for (int i = 0; i < list.Count; i++)
 			{
 				InstalledApp installedApp = list[i];

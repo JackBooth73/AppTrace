@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -6,7 +6,7 @@ using System.Windows.Forms;
 namespace AppTrace;
 
 /// <summary>编辑「永不删除」保护名单：路径（支持通配符）与进程名。</summary>
-public class ProtectListDialog : GlassForm
+public class ProtectListDialog : BorderlessDialog
 {
 	private readonly TextBox _paths;
 
@@ -35,7 +35,7 @@ public class ProtectListDialog : GlassForm
 		Label value2 = new GlassLabel
 		{
 			Wrap = true,
-			Text = "每行一条，留空表示不启用。命中的路径不会被删除计划包含，清理 / 卸载 / 体检时会自动跳过；命中的进程不会被「结束占用进程」关闭。\n路径支持通配符 * 和 ?，填文件夹即保护整个目录（含子目录），例如 C:\\Users\\34391\\Documents 或 D:\\重要资料\\*。进程名不用写 .exe。",
+			Text = "每行一条，留空表示不启用。命中的路径不会被删除计划包含，清理 / 卸载 / 体检时会自动跳过；命中的进程不会被「结束占用进程」关闭。\n路径支持通配符 * 和 ?，填文件夹即保护整个目录（含子目录），例如 %USERPROFILE%\\Documents 或 D:\\重要资料\\*。进程名不用写 .exe。",
 			Font = Theme.F("Microsoft YaHei UI", 8.5f),
 			ForeColor = Theme.SubText,
 			AutoSize = false,
@@ -136,6 +136,7 @@ public class ProtectListDialog : GlassForm
 			Settings.ProtectProcesses = ParseLines(_procs.Text);
 			Settings.Save();
 		};
+		AttachDialogChrome(value);
 		Controls.Add(value);
 		Controls.Add(value2);
 		Controls.Add(value3);

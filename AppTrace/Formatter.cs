@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,7 +9,7 @@ public static class Formatter
 	public static string Report(AnalysisResult r)
 	{
 		StringBuilder stringBuilder = new StringBuilder();
-		stringBuilder.AppendLine("溯净 AppTrace · 分析报告");
+		stringBuilder.AppendLine("溯净 · 分析报告");
 		stringBuilder.AppendLine("生成时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
 		stringBuilder.AppendLine();
 		stringBuilder.AppendLine("名称：" + r.DisplayName);
@@ -139,7 +139,7 @@ public static class Formatter
 	public static string ReportMarkdown(AnalysisResult r)
 	{
 		StringBuilder stringBuilder = new StringBuilder();
-		stringBuilder.AppendLine("# 溯净 AppTrace · 分析报告");
+		stringBuilder.AppendLine("# 溯净 · 分析报告");
 		stringBuilder.AppendLine();
 		stringBuilder.AppendLine("- 生成时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
 		stringBuilder.AppendLine("- 名称：**" + MdEscape(r.DisplayName) + "**");
@@ -261,9 +261,9 @@ public static class Formatter
 	{
 		StringBuilder stringBuilder = new StringBuilder();
 		stringBuilder.AppendLine("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">");
-		stringBuilder.AppendLine("<title>溯净 AppTrace · " + H(r.DisplayName) + " 分析报告</title>");
+		stringBuilder.AppendLine("<title>溯净 · " + H(r.DisplayName) + " 分析报告</title>");
 		stringBuilder.AppendLine("<style>body{font-family:'Microsoft YaHei UI','Segoe UI',sans-serif;background:#f4f6fa;color:#1c202a;margin:0;padding:28px;line-height:1.55}main{max-width:980px;margin:0 auto;background:#fff;border:1px solid #d9e0ec;border-radius:14px;padding:26px 30px;box-shadow:0 6px 24px rgba(30,50,90,.08)}h1{font-size:22px;margin:0 0 4px;color:#1a3f8f}h2{font-size:16px;margin:26px 0 10px;padding-left:10px;border-left:4px solid #2d73f0}.meta{color:#586274;font-size:13px;margin-bottom:14px}.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;font-size:13.5px;margin:12px 0 6px}.kv b{color:#586274;font-weight:600}code{font-family:Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:12.5px;word-break:break-all}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #e7ecf4;padding:7px 8px;text-align:left;vertical-align:top}th{background:#f4f7fc;color:#586274;font-weight:600}td.num{text-align:right;white-space:nowrap}.tag{display:inline-block;background:#2d73f0;color:#fff;border-radius:10px;padding:1px 9px;font-size:12px;white-space:nowrap}.warn{background:#fff6e8;border:1px solid #f0c98a;border-radius:8px;padding:8px 12px;margin-top:12px;color:#8a5a12}.links a{color:#1f63d6;word-break:break-all}.muted{color:#7a8597;font-size:12px;margin-top:22px}</style></head><body><main>");
-		stringBuilder.AppendLine("<h1>溯净 AppTrace · 分析报告</h1>");
+		stringBuilder.AppendLine("<h1>溯净 · 分析报告</h1>");
 		stringBuilder.AppendLine("<div class=\"meta\">生成时间：" + H(DateTime.Now.ToString("yyyy-MM-dd HH:mm")) + "</div>");
 		stringBuilder.AppendLine("<div class=\"kv\">");
 		stringBuilder.AppendLine("<b>名称</b><span>" + H(r.DisplayName) + ((r.VersionText != "") ? (" · v" + H(r.VersionText)) : "") + ((r.Publisher != "") ? (" · " + H(r.Publisher)) : "") + "</span>");
@@ -353,14 +353,14 @@ public static class Formatter
 		{
 			stringBuilder.AppendLine("<div class=\"warn\">" + H(r.Warnings) + "</div>");
 		}
-		stringBuilder.AppendLine("<div class=\"muted\">由 溯净 AppTrace 生成 · 本地只读分析 · 不联网 · 不上传</div></main></body></html>");
+		stringBuilder.AppendLine("<div class=\"muted\">由 溯净 生成 · 本地只读分析 · 不联网 · 不上传</div></main></body></html>");
 		return stringBuilder.ToString();
 	}
 
 	public static string BatchText(List<AnalysisResult> list)
 	{
 		StringBuilder stringBuilder = new StringBuilder();
-		stringBuilder.AppendLine("溯净 AppTrace · 批量占用排行");
+		stringBuilder.AppendLine("溯净 · 批量占用排行");
 		stringBuilder.AppendLine("生成时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
 		stringBuilder.AppendLine("共 " + list.Count + " 项");
 		stringBuilder.AppendLine();

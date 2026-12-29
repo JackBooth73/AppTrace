@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace AppTrace;
 
 /// <summary>磁盘增长快照对话框：查看历史快照、记录新快照、对比两次快照的增减。</summary>
-public class SnapshotDialog : GlassForm
+public class SnapshotDialog : BorderlessDialog
 {
 	private readonly string _folder;
 
@@ -128,6 +128,7 @@ public class SnapshotDialog : GlassForm
 			RefreshText();
 			_btnClear.Text = "清空该文件夹快照";
 		};
+		AttachDialogChrome(value);
 		Controls.Add(value);
 		Controls.Add(value2);
 		Controls.Add(glassCardPanel);

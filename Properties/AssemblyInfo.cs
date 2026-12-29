@@ -5,6 +5,6 @@ using System.Runtime.CompilerServices;
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyFileVersion("0.1.0.0")]
 [assembly: AssemblyInformationalVersion("v0.1 测试版")]
-[assembly: AssemblyTitle("溯净 AppTrace")]
-[assembly: AssemblyProduct("溯净 AppTrace")]
+[assembly: AssemblyTitle("溯净")]
+[assembly: AssemblyProduct("溯净")]
 [assembly: AssemblyVersion("0.1.0.0")]

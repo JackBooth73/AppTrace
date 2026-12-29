@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -103,6 +103,8 @@ public class MainForm : GlassForm, IMessageFilter
 
 	private ContextMenuStrip _trayMenu;
 
+	private ToolboxMenu _toolsMenu;
+
 	private Icon _trayIcon;
 
 	private FileSystemWatcher _dlWatcher;
@@ -151,7 +153,7 @@ public class MainForm : GlassForm, IMessageFilter
 
 	public MainForm()
 	{
-		Text = "溯净 AppTrace v0.1 测试版 · 应用溯源与彻底卸载";
+		Text = "溯净 v0.1 测试版 · 应用溯源与彻底卸载";
 		FormBorderStyle = FormBorderStyle.None;
 		Padding = new Padding(0, TitleBarHeight, 0, 0);
 		ClientSize = new Size(1100, 820 + TitleBarHeight);
@@ -188,7 +190,7 @@ public class MainForm : GlassForm, IMessageFilter
 		};
 		GlassLabel value2 = new GlassLabel
 		{
-			Text = "AppTrace · 应用分析与卸载工作台",
+			Text = "应用分析与卸载工作台",
 			Font = Theme.F("Microsoft YaHei UI", 9.5f),
 			ForeColor = Theme.SubText,
 			AutoSize = true,
@@ -606,7 +608,7 @@ public class MainForm : GlassForm, IMessageFilter
 		try
 		{
 			_trayMenu = new ContextMenuStrip();
-			ToolStripMenuItem toolStripMenuItem = new ToolStripMenuItem("打开溯净 AppTrace");
+			ToolStripMenuItem toolStripMenuItem = new ToolStripMenuItem("打开溯净");
 			toolStripMenuItem.Click += (object param0, EventArgs param1) =>
 			{
 				ShowFromTray();
@@ -643,7 +645,7 @@ public class MainForm : GlassForm, IMessageFilter
 			{
 				_tray.Icon = SystemIcons.Application;
 			}
-			_tray.Text = "溯净 AppTrace · 应用溯源与彻底卸载";
+			_tray.Text = "溯净 · 应用溯源与彻底卸载";
 			_tray.ContextMenuStrip = _trayMenu;
 			_tray.Visible = true;
 			_tray.DoubleClick += (object param0, EventArgs param1) =>
@@ -760,37 +762,42 @@ public class MainForm : GlassForm, IMessageFilter
 
 	private void OpenToolsMenu()
 	{
-		ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
-		contextMenuStrip.Items.Add("启动项 / 服务 / 计划任务", null, delegate
+		if (_toolsMenu == null)
 		{
-			ShowTool(new StartupManagerView());
-		});
-		contextMenuStrip.Items.Add("电脑体检 · 清理建议", null, delegate
-		{
-			ShowTool(new CheckupView());
-		});
-		contextMenuStrip.Items.Add("安装包仓库", null, delegate
-		{
-			ShowTool(new PackageRepoView());
-		});
-		contextMenuStrip.Items.Add("隔离区 · 备份与回滚", null, delegate
-		{
-			ShowTool(new QuarantineView());
-		});
-		contextMenuStrip.Items.Add(new ToolStripSeparator());
-		contextMenuStrip.Items.Add("磁盘增长快照（当前容量分析目录）", null, delegate
-		{
-			OpenSnapshotTool();
-		});
-		contextMenuStrip.Items.Add("保护名单（永不删除）…", null, delegate
-		{
-			using ProtectListDialog protectListDialog = new ProtectListDialog();
-			if (protectListDialog.ShowDialog(this) == DialogResult.OK)
+			_toolsMenu = new ToolboxMenu(DeviceDpi);
+			_toolsMenu.AddTool("启动项 / 服务 / 计划任务", ToolboxIcon.Startup, delegate
 			{
-				SetStatus("保护名单已保存 · 命中的路径不会被删除", Theme.Green);
-			}
-		});
-		contextMenuStrip.Show(_btnHeaderTools, new Point(0, _btnHeaderTools.Height + 2));
+				ShowTool(new StartupManagerView());
+			});
+			_toolsMenu.AddTool("电脑体检 · 清理建议", ToolboxIcon.Checkup, delegate
+			{
+				ShowTool(new CheckupView());
+			});
+			_toolsMenu.AddTool("安装包仓库", ToolboxIcon.Package, delegate
+			{
+				ShowTool(new PackageRepoView());
+			});
+			_toolsMenu.AddTool("隔离区 · 备份与回滚", ToolboxIcon.Quarantine, delegate
+			{
+				ShowTool(new QuarantineView());
+			});
+			_toolsMenu.AddDivider();
+			_toolsMenu.AddTool("磁盘增长快照（当前容量分析目录）", ToolboxIcon.Snapshot, delegate
+			{
+				OpenSnapshotTool();
+			});
+			_toolsMenu.AddTool("保护名单（永不删除）…", ToolboxIcon.Protection, delegate
+			{
+				using ProtectListDialog protectListDialog = new ProtectListDialog();
+				if (protectListDialog.ShowDialog(this) == DialogResult.OK)
+				{
+					SetStatus("保护名单已保存 · 命中的路径不会被删除", Theme.Green);
+				}
+			});
+			_toolsMenu.FitItems();
+			Disposed += delegate { _toolsMenu.Dispose(); };
+		}
+		_toolsMenu.Show(_btnHeaderTools, new Point(0, _btnHeaderTools.Height + 4));
 	}
 
 	private void OpenSnapshotTool()

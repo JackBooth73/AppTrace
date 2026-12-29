@@ -10,7 +10,7 @@ public static class RestorePointHelper
 		msg = "";
 		try
 		{
-			ProcessStartInfo processStartInfo = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -NonInteractive -Command \"Checkpoint-Computer -Description 'AppTrace' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop\"");
+			ProcessStartInfo processStartInfo = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -NonInteractive -Command \"Checkpoint-Computer -Description '溯净' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop\"");
 			processStartInfo.UseShellExecute = false;
 			processStartInfo.CreateNoWindow = true;
 			processStartInfo.RedirectStandardOutput = true;

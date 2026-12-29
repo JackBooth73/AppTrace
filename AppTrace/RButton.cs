@@ -8,6 +8,12 @@ namespace AppTrace;
 
 public class RButton : Button
 {
+	// 75% of the previous motion speed; periods grow by the reciprocal factor.
+	private const double MotionSpeed = 0.75;
+	private const double HoverPeriod = 0.22 / MotionSpeed;
+	private const double PressPeriod = 0.12 / MotionSpeed;
+	private const double ReleasePeriod = 0.42 / MotionSpeed;
+
 	private Color _fill = Theme.Surface2;
 	private Color _fillHover = Theme.ButtonHover;
 	private Color _textCol = Theme.Text;
@@ -18,13 +24,13 @@ public class RButton : Button
 	private float _hoverAmount;
 	private float _pressAmount;
 	private float _selectedAmount;
-	private float _hoverFrom;
-	private float _pressFrom;
-	private float _selectedFrom;
-	private float _hoverTarget;
-	private float _pressTarget;
-	private float _selectedTarget;
-	private long _animationStarted;
+	private readonly SpringMotion _hoverSpring = new SpringMotion(0);
+	private readonly SpringMotion _pressSpring = new SpringMotion(0);
+	private readonly SpringMotion _selectedSpring = new SpringMotion(0);
+	private readonly SpringMotion _scaleSpring = new SpringMotion(1);
+	private long _lastFrame;
+	private double _scalePeriod = HoverPeriod;
+	private double _scaleDamping = 0.85;
 	private readonly Timer _animationTimer;
 
 	public Color Fill { get => _fill; set { _fill = value; Invalidate(); } }
@@ -62,55 +68,62 @@ public class RButton : Button
 		_animationTimer.Tick += Animate;
 	}
 
-	private static float Progress(long now, long started, int durationMs)
-	{
-		if (started == 0)
-			return 1f;
-		float elapsed = (float)((now - started) * 1000.0 / Stopwatch.Frequency);
-		return Math.Min(1f, Math.Max(0f, elapsed / durationMs));
-	}
-
 	private void RetargetAnimation()
 	{
 		if (_animationTimer == null)
 			return;
-		_hoverFrom = _hoverAmount;
-		_pressFrom = _pressAmount;
-		_selectedFrom = _selectedAmount;
-		_hoverTarget = _hover && Enabled ? 1f : 0f;
-		_pressTarget = _down && Enabled ? 1f : 0f;
-		_selectedTarget = _selected ? 1f : 0f;
+		long now = Stopwatch.GetTimestamp();
+		if (_animationTimer.Enabled && _lastFrame != 0)
+			AdvanceSprings((now - _lastFrame) / (double)Stopwatch.Frequency);
+		_hoverSpring.Target = _hover && Enabled ? 1 : 0;
+		_pressSpring.Target = _down && Enabled ? 1 : 0;
+		_selectedSpring.Target = _selected ? 1 : 0;
+		bool releasing = _scaleSpring.Target == 0.95 && !_down && Enabled;
+		_scaleSpring.Target = _down && Enabled ? 0.95 : _hover && Enabled ? 1.03 : 1;
+		// Press quickly, then settle with a small overshoot on release.
+		_scalePeriod = _down && Enabled ? PressPeriod : releasing ? ReleasePeriod : HoverPeriod;
+		_scaleDamping = _down && Enabled ? 1.0 : releasing ? 0.42 : 0.85;
 		if (!Motion.Enabled)
 		{
-			_hoverAmount = _hoverTarget;
-			_pressAmount = _pressTarget;
-			_selectedAmount = _selectedTarget;
+			_hoverSpring.Snap();
+			_pressSpring.Snap();
+			_selectedSpring.Snap();
+			_scaleSpring.Snap();
+			CopySpringValues();
 			_animationTimer.Stop();
 			Invalidate();
 			return;
 		}
-		_animationStarted = Stopwatch.GetTimestamp();
+		_lastFrame = now;
 		if (!_animationTimer.Enabled)
 			_animationTimer.Start();
+	}
+
+	private void CopySpringValues()
+	{
+		_hoverAmount = Math.Max(0, Math.Min(1, (float)_hoverSpring.Value));
+		_pressAmount = Math.Max(0, Math.Min(1, (float)_pressSpring.Value));
+		_selectedAmount = Math.Max(0, Math.Min(1, (float)_selectedSpring.Value));
+	}
+
+	private bool AdvanceSprings(double seconds)
+	{
+		bool hoverDone = _hoverSpring.Step(seconds, HoverPeriod, 0.85);
+		bool pressDone = _pressSpring.Step(seconds, PressPeriod, 1.0);
+		bool selectedDone = _selectedSpring.Step(seconds, HoverPeriod, 0.85);
+		bool scaleDone = _scaleSpring.Step(seconds, _scalePeriod, _scaleDamping);
+		CopySpringValues();
+		return hoverDone && pressDone && selectedDone && scaleDone;
 	}
 
 	private void Animate(object sender, EventArgs e)
 	{
 		long now = Stopwatch.GetTimestamp();
-		float hoverProgress = Motion.EaseOutCubic(Progress(now, _animationStarted, 170));
-		float pressProgress = Motion.EaseOutCubic(Progress(now, _animationStarted, 105));
-		float selectedProgress = Motion.EaseOutCubic(Progress(now, _animationStarted, 190));
-		_hoverAmount = _hoverFrom + (_hoverTarget - _hoverFrom) * hoverProgress;
-		_pressAmount = _pressFrom + (_pressTarget - _pressFrom) * pressProgress;
-		_selectedAmount = _selectedFrom + (_selectedTarget - _selectedFrom) * selectedProgress;
+		bool done = AdvanceSprings((now - _lastFrame) / (double)Stopwatch.Frequency);
+		_lastFrame = now;
 		Invalidate();
-		if (hoverProgress >= 1f && pressProgress >= 1f && selectedProgress >= 1f)
-		{
-			_hoverAmount = _hoverTarget;
-			_pressAmount = _pressTarget;
-			_selectedAmount = _selectedTarget;
+		if (done)
 			_animationTimer.Stop();
-		}
 	}
 
 	protected override void OnPaint(PaintEventArgs e)
@@ -121,12 +134,23 @@ public class RButton : Button
 
 		float hover = _hoverAmount;
 		float press = _pressAmount;
-		int inset = (int)Math.Round(press * 1.1f);
-		int yOffset = (int)Math.Round(-hover * 0.5f + press * 1.4f);
-		Rectangle rectangle = new Rectangle(inset + 1, inset + 1 + yOffset, Math.Max(1, Width - 3 - inset * 2), Math.Max(1, Height - 3 - inset * 2));
+		// Reserve a little space so the hover enlargement stays inside the control.
+		float scale = Math.Max(0.90f, Math.Min(1.04f, (float)_scaleSpring.Value));
+		int padX = Math.Max(2, (int)Math.Ceiling(Width * 0.02));
+		int padY = Math.Max(2, (int)Math.Ceiling(Height * 0.02));
+		float bodyWidth = Math.Max(1, Width - 2 * padX) * scale;
+		float bodyHeight = Math.Max(1, Height - 2 * padY) * scale;
+		Rectangle rectangle = Rectangle.Round(new RectangleF((Width - bodyWidth) / 2,
+			(Height - bodyHeight) / 2, bodyWidth, bodyHeight));
+		if (rectangle.Width < 1 || rectangle.Height < 1) return;
 		int radius = Math.Min(Radius, rectangle.Height / 2);
 		Color baseFill = Fill.IsEmpty ? Theme.Surface2 : Fill;
 		bool colorful = Liquid.IsColorful(baseFill);
+		if (Enabled && hover > 0.01f && rectangle.Height > 8)
+		{
+			Rectangle shadow = new Rectangle(rectangle.X, rectangle.Y + 1, rectangle.Width, rectangle.Height);
+			Gfx.FillRound(graphics, Color.FromArgb((int)(38 * hover), 0, 0, 0), shadow, radius);
+		}
 		if (!FillHover.IsEmpty && hover > 0f)
 			baseFill = Liquid.Mix(baseFill, FillHover, hover * 0.65f);
 		if (!colorful && _selectedAmount > 0f)
